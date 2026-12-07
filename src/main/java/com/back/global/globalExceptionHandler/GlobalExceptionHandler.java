@@ -1,6 +1,8 @@
 package com.back.global.globalExceptionHandler;
 
+import com.back.global.exception.ServiceException;
 import com.back.global.rsData.RsData;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +11,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
@@ -28,6 +31,16 @@ public class GlobalExceptionHandler {
                 ),
                 NOT_FOUND
         );
+    }
+
+    @ExceptionHandler(ServiceException.class)
+    @ResponseBody
+    public RsData<Void> handle(ServiceException ex, HttpServletResponse response) {
+        RsData<Void> rsData = ex.getRsData();
+
+        response.setStatus(rsData.statusCode());
+
+        return rsData;
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
