@@ -13,6 +13,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/posts")
 @RequiredArgsConstructor
+@Validated
 @Tag(name = "ApiV1PostController", description = "API 글 컨트롤러")
 public class ApiV1PostController {
     private final PostService postService;
@@ -77,9 +79,18 @@ public class ApiV1PostController {
     @Transactional
     @Operation(summary = "작성")
     public RsData<PostDto> write(
+            @RequestParam @NotBlank String username,
+            @RequestParam @NotBlank String password,
             @RequestBody @Valid PostWriteReqBody reqBody
     ) {
-        Member author = memberService.findByUsername("user1").get();
+        Member author = memberService.findByUsername(username).get();
+
+        if (!author.getPassword().equals(password)) {
+            return new RsData<>(
+                    "401-1",
+                    "비밀번호가 일치하지 않습니다."
+            );
+        }
 
         Post post = postService.write(author, reqBody.title, reqBody.content);
 
