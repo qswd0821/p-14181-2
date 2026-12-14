@@ -9,17 +9,18 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.Comparator;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
-@ControllerAdvice
+@RestControllerAdvice
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
     @ExceptionHandler(NoSuchElementException.class)
@@ -33,34 +34,26 @@ public class GlobalExceptionHandler {
         );
     }
 
-    @ExceptionHandler(ServiceException.class)
-    @ResponseBody
-    public RsData<Void> handle(ServiceException ex, HttpServletResponse response) {
-        RsData<Void> rsData = ex.getRsData();
-
-        response.setStatus(rsData.statusCode());
-
-        return rsData;
-    }
-
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<RsData<Void>> handle(ConstraintViolationException ex) {
-        String msg = ex.getConstraintViolations()
+        String message = ex.getConstraintViolations()
                 .stream()
                 .map(violation -> {
-                    String path = violation.getPropertyPath().toString();
-                    String field = path.substring(path.lastIndexOf('.') + 1);
-                    String code = violation.getConstraintDescriptor().getAnnotation().annotationType().getSimpleName();
+                    String field = violation.getPropertyPath().toString().split("\\.", 2)[1];
+                    String[] messageTemplateBits = violation.getMessageTemplate()
+                            .split("\\.");
+                    String code = messageTemplateBits[messageTemplateBits.length - 2];
+                    String _message = violation.getMessage();
 
-                    return field + "-" + code + "-" + violation.getMessage();
+                    return "%s-%s-%s".formatted(field, code, _message);
                 })
-                .sorted()
+                .sorted(Comparator.comparing(String::toString))
                 .collect(Collectors.joining("\n"));
 
         return new ResponseEntity<>(
                 new RsData<>(
                         "400-1",
-                        msg
+                        message
                 ),
                 BAD_REQUEST
         );
@@ -95,5 +88,29 @@ public class GlobalExceptionHandler {
                 ),
                 BAD_REQUEST
         );
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<RsData<Void>> handle(MissingRequestHeaderException ex) {
+        return new ResponseEntity<>(
+                new RsData<>(
+                        "400-1",
+                        "%s-%s-%s".formatted(
+                                ex.getHeaderName(),
+                                "NotBlank",
+                                ex.getLocalizedMessage()
+                        )
+                ),
+                BAD_REQUEST
+        );
+    }
+
+    @ExceptionHandler(ServiceException.class)
+    public RsData<Void> handle(ServiceException ex, HttpServletResponse response) {
+        RsData<Void> rsData = ex.getRsData();
+
+        response.setStatus(rsData.statusCode());
+
+        return rsData;
     }
 }
