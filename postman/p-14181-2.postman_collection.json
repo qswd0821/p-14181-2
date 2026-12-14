@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "p-14181-2 (112강)",
+    "description": "112강 상태 확인용 컬렉션. 관리자 API는 '관리자 > 관리자 로그인' 후 실행(일반 회원은 403-1). 먼저 '회원 > 로그인'을 실행하면 apiKey, accessToken 변수가 자동으로 채워지고, 모든 요청이 컬렉션의 Bearer 인증(Authorization: Bearer {{apiKey}} {{accessToken}})을 상속합니다. accessToken이 만료(20분)되면 서버가 apiKey로 재발급해 응답 Authorization 헤더에 담아주고, 컬렉션 스크립트가 accessToken 변수를 자동 갱신합니다.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const newToken = pm.response.headers.get('Authorization');",
+          "if (newToken) {",
+          "  pm.collectionVariables.set('accessToken', newToken);",
+          "  console.log('accessToken 재발급됨');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{apiKey}} {{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseURL", "value": "http://localhost:8080" },
+    { "key": "apiKey", "value": "user1" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "회원",
+      "item": [
+        {
+          "name": "회원가입",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/members",
+            "body": { "mode": "raw", "raw": "{\n    \"username\": \"usernew\",\n    \"password\": \"1234\",\n    \"nickname\": \"유저new\"\n}" }
+          }
+        },
+        {
+          "name": "회원가입, duplicate username",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/members",
+            "body": { "mode": "raw", "raw": "{\n    \"username\": \"user1\",\n    \"password\": \"1234\",\n    \"nickname\": \"유저1\"\n}" }
+          }
+        },
+        {
+          "name": "로그인",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json()?.data;",
+                  "if (data?.apiKey) pm.collectionVariables.set(\"apiKey\", data.apiKey);",
+                  "if (data?.accessToken) pm.collectionVariables.set(\"accessToken\", data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/members/login",
+            "body": { "mode": "raw", "raw": "{\n    \"username\": \"user1\",\n    \"password\": \"1234\"\n}" }
+          }
+        },
+        {
+          "name": "내 정보",
+          "request": { "method": "GET", "url": "{{baseURL}}/api/v1/members/me" }
+        },
+        {
+          "name": "로그아웃",
+          "request": { "method": "DELETE", "url": "{{baseURL}}/api/v1/members/logout" }
+        }
+      ]
+    },
+    {
+      "name": "관리자",
+      "item": [
+        {
+          "name": "관리자 로그인 (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json()?.data;",
+                  "if (data?.apiKey) pm.collectionVariables.set(\"apiKey\", data.apiKey);",
+                  "if (data?.accessToken) pm.collectionVariables.set(\"accessToken\", data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/members/login",
+            "body": { "mode": "raw", "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"1234\"\n}" }
+          }
+        },
+        {
+          "name": "회원 다건조회",
+          "request": { "method": "GET", "url": "{{baseURL}}/api/v1/adm/members" }
+        },
+        {
+          "name": "회원 단건조회 (1번)",
+          "request": { "method": "GET", "url": "{{baseURL}}/api/v1/adm/members/1" }
+        },
+        {
+          "name": "글 개수",
+          "request": { "method": "GET", "url": "{{baseURL}}/api/v1/adm/posts/count" }
+        }
+      ]
+    },
+    {
+      "name": "글",
+      "item": [
+        {
+          "name": "글 다건조회",
+          "request": { "method": "GET", "url": "{{baseURL}}/api/v1/posts" }
+        },
+        {
+          "name": "글 단건조회",
+          "request": { "method": "GET", "url": "{{baseURL}}/api/v1/posts/1" }
+        },
+        {
+          "name": "글 작성",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/posts",
+            "body": { "mode": "raw", "raw": "{\n    \"title\": \"제목\",\n    \"content\": \"내용\"\n}" }
+          }
+        },
+        {
+          "name": "글 작성, 비로그인",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/posts",
+            "body": { "mode": "raw", "raw": "{\n    \"title\": \"제목\",\n    \"content\": \"내용\"\n}" }
+          }
+        },
+        {
+          "name": "글 수정 (1번 글, user1 소유)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/posts/1",
+            "body": { "mode": "raw", "raw": "{\n    \"title\": \"제목 new\",\n    \"content\": \"내용 new\"\n}" }
+          }
+        },
+        {
+          "name": "글 수정, 권한 없음 (3번 글, user2 소유)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/posts/3",
+            "body": { "mode": "raw", "raw": "{\n    \"title\": \"제목 new\",\n    \"content\": \"내용 new\"\n}" }
+          }
+        },
+        {
+          "name": "글 삭제 (2번 글, user1 소유)",
+          "request": { "method": "DELETE", "url": "{{baseURL}}/api/v1/posts/2" }
+        }
+      ]
+    },
+    {
+      "name": "댓글",
+      "item": [
+        {
+          "name": "댓글 다건조회",
+          "request": { "method": "GET", "url": "{{baseURL}}/api/v1/posts/1/comments" }
+        },
+        {
+          "name": "댓글 작성",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/posts/1/comments",
+            "body": { "mode": "raw", "raw": "{\n    \"content\": \"내용\"\n}" }
+          }
+        },
+        {
+          "name": "댓글 수정 (1번 댓글, user1 소유)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseURL}}/api/v1/posts/1/comments/1",
+            "body": { "mode": "raw", "raw": "{\n    \"content\": \"내용 new\"\n}" }
+          }
+        },
+        {
+          "name": "댓글 삭제, 권한 없음 (3번 댓글, user2 소유)",
+          "request": { "method": "DELETE", "url": "{{baseURL}}/api/v1/posts/1/comments/3" }
+        }
+      ]
+    }
+  ]
+}
