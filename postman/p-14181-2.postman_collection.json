@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "p-14181-2 (112강)",
-    "description": "112강 상태 확인용 컬렉션. 관리자 API는 '관리자 > 관리자 로그인' 후 실행(일반 회원은 403-1). 먼저 '회원 > 로그인'을 실행하면 apiKey, accessToken 변수가 자동으로 채워지고, 모든 요청이 컬렉션의 Bearer 인증(Authorization: Bearer {{apiKey}} {{accessToken}})을 상속합니다. accessToken이 만료(20분)되면 서버가 apiKey로 재발급해 응답 Authorization 헤더에 담아주고, 컬렉션 스크립트가 accessToken 변수를 자동 갱신합니다.",
+    "name": "p-14181-2 (122강)",
+    "description": "122강 상태 확인용 컬렉션. 관리자 API는 '관리자 > 관리자 로그인' 후 실행(일반 회원은 403-1). 먼저 '회원 > 로그인'을 실행하면 apiKey, accessToken 변수가 자동으로 채워지고, 모든 요청이 컬렉션의 Bearer 인증(Authorization: Bearer {{apiKey}} {{accessToken}})을 상속합니다. accessToken이 만료(20분)되면 서버가 apiKey로 재발급해 응답 Authorization 헤더에 담아주고, 컬렉션 스크립트가 accessToken 변수를 자동 갱신합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
